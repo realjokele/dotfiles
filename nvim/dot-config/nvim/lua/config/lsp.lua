@@ -6,6 +6,7 @@ vim.lsp.enable({
 	"lua_ls",
 	"ts_ls",
 	"tailwindcss",
+	"cssls",
 })
 
 vim.lsp.config("lua_ls", {

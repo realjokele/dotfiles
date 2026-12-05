@@ -15,7 +15,7 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 
 	callback = function()
 		require("blink.cmp").setup({
-			keymap = { preset = "super-tab" },
+			keymap = { preset = "enter" },
 
 			appearance = {
 				nerd_font_variant = "mono",
@@ -30,6 +30,24 @@ vim.api.nvim_create_autocmd("InsertEnter", {
 
 			sources = {
 				default = { "lsp", "path", "snippets", "buffer" },
+				providers = {
+					lsp = {
+						-- Rank CSS values/properties with broad browser support
+						-- ("Widely available" Baseline note from cssls) above obscure ones
+						transform_items = function(_, items)
+							for _, item in ipairs(items) do
+								if item.client_name == "cssls" then
+									local doc = item.documentation
+									local text = type(doc) == "table" and doc.value or doc
+									if type(text) == "string" and text:find("Widely available", 1, true) then
+										item.score_offset = (item.score_offset or 0) + 10
+									end
+								end
+							end
+							return items
+						end,
+					},
+				},
 			},
 
 			fuzzy = { implementation = "prefer_rust_with_warning" },
