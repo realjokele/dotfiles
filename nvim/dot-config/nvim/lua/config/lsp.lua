@@ -7,6 +7,8 @@ vim.lsp.enable({
 	"ts_ls",
 	"tailwindcss",
 	"cssls",
+	-- Only attaches in projects with a biome.json(c) (see nvim-lspconfig lsp/biome.lua)
+	"biome",
 })
 
 vim.lsp.config("lua_ls", {

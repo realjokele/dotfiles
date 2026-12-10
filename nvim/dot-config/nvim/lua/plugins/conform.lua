@@ -2,6 +2,14 @@ vim.pack.add({
 	{ src = "https://github.com/stevearc/conform.nvim" },
 })
 
+-- In biome projects: sort imports, then format. Otherwise fall back to prettier.
+local function biome_with_imports(bufnr)
+	if require("conform").get_formatter_info("biome", bufnr).available then
+		return { "biome-organize-imports", "biome" }
+	end
+	return { "prettier" }
+end
+
 require("conform").setup({
 	formatters_by_ft = {
 		lua = { "stylua" },
@@ -10,12 +18,13 @@ require("conform").setup({
 		-- You can customize some of the format options for the filetype (:help conform.format)
 		rust = { "rustfmt", lsp_format = "fallback" },
 		-- Conform will run the first available formatter
-		javascript = { "biome", "prettier", stop_after_first = true },
-		typescript = { "biome", "prettier", stop_after_first = true },
-		javascriptreact = { "biome", "prettier", stop_after_first = true },
-		typescriptreact = { "biome", "prettier", stop_after_first = true },
+		javascript = biome_with_imports,
+		typescript = biome_with_imports,
+		javascriptreact = biome_with_imports,
+		typescriptreact = biome_with_imports,
 		json = { "biome", "prettier", stop_after_first = true },
-		css = { "prettier" },
+		jsonc = { "biome", "prettier", stop_after_first = true },
+		css = { "biome", "prettier", stop_after_first = true },
 		html = { "prettier" },
 	},
 	formatters = {
@@ -23,6 +32,7 @@ require("conform").setup({
 		-- For biome: only run if biome.json or biome.jsonc exists in project.
 		-- This prevents formatting with the wrong tool. If your project doesn't use biome, it won't run. Only prettier will run.
 		biome = { require_cwd = true },
+		["biome-organize-imports"] = { require_cwd = true },
 	},
 	default_format_opts = {
 		-- lsp_format = "fallback" - Try external formatters first. If none available, use LSP formatting.
