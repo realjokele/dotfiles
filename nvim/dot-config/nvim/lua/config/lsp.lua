@@ -7,8 +7,39 @@ vim.lsp.enable({
 	"ts_ls",
 	"tailwindcss",
 	"cssls",
+	-- Completion / go-to-definition for CSS custom properties (design tokens)
+	"css_variables",
 	-- Only attaches in projects with a biome.json(c) (see nvim-lspconfig lsp/biome.lua)
 	"biome",
+})
+
+-- typescript-plugin-css-modules: typed class names from `import styles from "./x.module.css"`.
+-- Installed into a private prefix (not tied to the nvm node version or Mason's package dir).
+-- Install/update manually: npm install --prefix ~/.local/share/nvim/ts-plugins typescript-plugin-css-modules
+local ts_plugins_dir = vim.fn.stdpath("data") .. "/ts-plugins"
+local css_modules_plugin = ts_plugins_dir .. "/node_modules/typescript-plugin-css-modules"
+if not vim.uv.fs_stat(css_modules_plugin) and vim.fn.executable("npm") == 1 then
+	vim.notify("Installing typescript-plugin-css-modules…")
+	vim.system(
+		{ "npm", "install", "--prefix", ts_plugins_dir, "--no-fund", "--no-audit", "typescript-plugin-css-modules" },
+		{},
+		vim.schedule_wrap(function(res)
+			if res.code == 0 then
+				vim.notify("typescript-plugin-css-modules installed; restart ts_ls with :lsp restart ts_ls")
+			else
+				vim.notify("typescript-plugin-css-modules install failed:\n" .. res.stderr, vim.log.levels.ERROR)
+			end
+		end)
+	)
+end
+
+vim.lsp.config("ts_ls", {
+	init_options = {
+		hostInfo = "neovim",
+		plugins = {
+			{ name = "typescript-plugin-css-modules", location = ts_plugins_dir .. "/node_modules" },
+		},
+	},
 })
 
 vim.lsp.config("lua_ls", {
